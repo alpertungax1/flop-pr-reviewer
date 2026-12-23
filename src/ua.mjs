@@ -5,7 +5,7 @@ import { readFileSync } from 'node:fs';
 
 let version = '0';
 try { version = JSON.parse(readFileSync(new URL('../package.json', import.meta.url), 'utf8')).version; } catch {}
-export const USER_AGENT = `flop-pr-reviewer/${version} (+https://github.com/Dnyelfy/flop-pr-reviewer)`;
+export const USER_AGENT = `flop-pr-reviewer/${version} (+https://github.com/alpertungax1/flop-pr-reviewer)`;
 
 const original = globalThis.fetch;
 if (original && !original.flopNamed) {

@@ -86,6 +86,7 @@ jobs:
           LONG_DRY: ${{ !inputs.live && '1' || '' }}
           LONG_MAX_ESCROW_FLOP: ${{ inputs.max_escrow }}
           LONG_WINDOW_BLOCKS: ${{ inputs.window_blocks }}
+          MIN_KEEP_FLOP: ${{ vars.MIN_KEEP_FLOP || '0' }}
         run: node scripts/long-spend.mjs
       - name: Claim the faucet refill
         # A settled session (>= 0.425 FLOP to the miner) unlocks a refill right away: 2x the spend, at least 10 FLOP.
@@ -117,9 +118,10 @@ jobs:
           REMAINING: ${{ steps.spend.outputs.remaining }}
           HALTED: ${{ steps.spend.outputs.halted }}
           STUCK: ${{ steps.spend.outputs.stuck }}
+          MIN_KEEP_FLOP: ${{ vars.MIN_KEEP_FLOP || '0' }}
         run: |
           if [ "$HALTED" = "1" ]; then echo "today's loss limit is reached; the chain stops until a run is started again"; exit 0; fi
-          if [ -n "$REMAINING" ] && awk "BEGIN{exit !($REMAINING < 23.5)}"; then echo "wallet at the keep floor ($REMAINING FLOP); waiting 50 minutes for the hourly faucet claim"; sleep 3000; fi
+          if [ -n "$REMAINING" ] && awk -v r="$REMAINING" -v k="${MIN_KEEP_FLOP:-0}" 'BEGIN{exit !(r < (k + 3.5))}'; then echo "wallet at the keep floor ($REMAINING FLOP); waiting 50 minutes for the hourly faucet claim"; sleep 3000; fi
           if [ "$SESSIONS" != "1" ]; then sleep 1200; fi
           OTHERS=$(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/long-spend.yml/runs?per_page=20" \
             --jq "[.workflow_runs[] | select(.id != $GITHUB_RUN_ID and (.status == \"queued\" or .status == \"in_progress\" or .status == \"waiting\" or .status == \"pending\"))] | length")

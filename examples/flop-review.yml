@@ -16,7 +16,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
-      - uses: OWNER/flop-pr-reviewer@main
+      - uses: alpertungax1/flop-pr-reviewer@main
         with:
           flop-keystore: ${{ secrets.FLOP_KEYSTORE }}
           flop-key-password: ${{ secrets.FLOP_KEY_PASSWORD }}
